@@ -145,7 +145,9 @@ void Data::setAttachProfile(const DataProfile &profile, std::function<void(bool)
             done(false);
         return;
     }
-    modem_.request(IPC_GPRS_LTE_ATTACH_APN_INFO, IPC_TYPE_SET, attach, [done](const Result &r) {
+    modem_.request(IPC_GPRS_LTE_ATTACH_APN_INFO, IPC_TYPE_SET, attach, [this, profile, done](const Result &r) {
+        if (r.ok)
+            attachProfile_ = profile;
         if (done)
             done(r.ok);
     });

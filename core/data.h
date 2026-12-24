@@ -31,6 +31,8 @@ struct DataProfile {
     std::string password;
     uint8_t auth = 0;     // 0 none, 1 PAP, 2 CHAP
     bool ims = false;     // the IMS PDN, for VoLTE
+
+    bool operator==(const DataProfile &) const = default;
 };
 
 struct DataCall {
@@ -74,6 +76,8 @@ public:
     // The default bearer's APN, sent before the first connection: the
     // modem re-registers when it gets it
     void setAttachProfile(const DataProfile &profile, std::function<void(bool)> done = {});
+    // The last one the modem accepted from us
+    const std::optional<DataProfile> &attachProfile() const { return attachProfile_; }
     void connect(unsigned int cid, const DataProfile &profile, Done done);
     void disconnect(unsigned int cid, std::function<void(bool)> done = {});
 
@@ -88,6 +92,7 @@ public:
     void onChanged(std::function<void(const DataCall &)> cb) { changed_.push_back(std::move(cb)); }
 
 private:
+    std::optional<DataProfile> attachProfile_;
     void ipConfiguration(const Message &message);
     void callStatus(const Message &message);
     void sendProfile(unsigned int cid, const DataProfile &profile);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "core/attach.h"
 #include "frontends/aidl/Services.h"
 
 #include "frontends/aidl/Codec.h"
@@ -290,7 +291,8 @@ std::vector<data::SetupDataCallResult> RadioData::list(Core &core)
             return;
         }
         // The modem re-registers with the new default bearer APN
-        core->data.setAttachProfile(dataProfile(info, false), [this, serial](bool success) {
+        setAttachProfile(core->modem.loop(), core->network, core->data, dataProfile(info, false),
+                         [this, serial](bool success) {
             if (auto r = response())
                 r->setInitialAttachApnResponse(success ? ok(serial) : failed(serial));
         });

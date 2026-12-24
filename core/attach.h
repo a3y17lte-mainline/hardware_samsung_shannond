@@ -21,4 +21,13 @@ namespace shannond {
 void adoptRunningModem(EventLoop &loop, Network &network, Sim &sim, Sms &sms, Data &data,
                        std::chrono::milliseconds wait = std::chrono::seconds(3));
 
+// Sets the APN of the default bearer and makes sure that the modem uses it. A
+// registered modem attaches again by itself when the APN is a new one. When it
+// is the one it has already (a client that starts after a crash sets it), it
+// stays registered, but refuses every data context until the next attach
+// (cause 0xff): then the radio is switched off and on.
+void setAttachProfile(EventLoop &loop, Network &network, Data &data, const DataProfile &profile,
+                      std::function<void(bool)> done = {},
+                      std::chrono::milliseconds wait = std::chrono::seconds(1));
+
 }  // namespace shannond

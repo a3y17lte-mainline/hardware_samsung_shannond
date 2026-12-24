@@ -631,6 +631,17 @@ void FakeModem::handle(const Message &r)
                        (name != "lte_ims" || !imsContexts.empty()));
         return;
     }
+    case IPC_PWR_PHONE_STATE: {
+        auto set = r.as<ipc_pwr_phone_state_request_data>();
+        ack(r, set.has_value());
+        if (!set)
+            return;
+        ipc_pwr_phone_state_response_data state{};
+        state.state = set->state == IPC_PWR_PHONE_STATE_REQUEST_NORMAL ? IPC_PWR_PHONE_STATE_RESPONSE_NORMAL
+                                                                       : IPC_PWR_PHONE_STATE_RESPONSE_LPM;
+        send(IPC_PWR_PHONE_STATE, IPC_TYPE_NOTI, toBytes(state));
+        return;
+    }
     case IPC_GPRS_PDP_CONTEXT: {
         auto set = r.as<ipc_gprs_pdp_context_request_set_data>();
         if (r.type != IPC_TYPE_SET || !set) {

@@ -226,6 +226,7 @@ void Network::regist(const Message &message)
     if (ipc_net_regist_response_ext_extract(message.data.data(), message.data.size(), &ext) < 0)
         return;
     const auto *r = &ext;
+    registrations_++;
 
     Registration reg;
     reg.state = stateFromRaw(r->status);
@@ -261,8 +262,8 @@ void Network::regist(const Message &message)
     if (r->domain != IPC_NET_SERVICE_DOMAIN_GSM)
         data_ = reg;
 
-    modem_.log("registration domain %u: %s (raw %u) on %s (raw %#x), cause %u, VoLTE %s", r->domain,
-               regStateName(reg.state), r->status, accessTechName(reg.tech), reg.rawTech, reg.rejectCause,
+    modem_.log("registration domain %u: %s on %s (raw %#x), cause %u, VoLTE %s", r->domain,
+               regStateName(reg.state), accessTechName(reg.tech), reg.rawTech, reg.rejectCause,
                reg.volte ? (*reg.volte ? "yes" : "no") : "?");
     notify();
 }

@@ -172,6 +172,48 @@ TEST(a_running_modem_is_taken_over)
                 CHECK(h->app_type == kSimAppUsim);
 }
 
+TEST(an_attach_profile_the_modem_has_already_needs_a_new_attach)
+{
+    Stack s;
+    CHECK(s.booted());
+    auto radio = [&](bool on) {
+        s.network.setRadioPower(on);
+        CHECK(s.loop.runUntil([&] { return s.network.radioOn() == on; }));
+    };
+    auto home = [&] {
+        const unsigned int before = s.network.registrations();
+        s.network.refresh();
+        CHECK(s.loop.runUntil([&] { return s.network.registrations() >= before + 2; }));
+    };
+    radio(true);
+    home();
+    CHECK(registered(s.network.data().state) && s.network.data().tech == AccessTech::Lte);
+    unsigned int power = s.fake.count(IPC_PWR_PHONE_STATE);
+
+    // The modem says nothing after it got the profile: off and on
+    DataProfile p;
+    p.apn = "internet";
+    bool ok = false;
+    setAttachProfile(s.loop, s.network, s.data, p, [&](bool r) { ok = r; }, std::chrono::milliseconds(30));
+    CHECK(s.loop.runUntil([&] { return s.fake.count(IPC_PWR_PHONE_STATE) == power + 2; }));
+    CHECK(ok);
+
+    // The same again is not even sent
+    const unsigned int sent = s.fake.count(IPC_GPRS_LTE_ATTACH_APN_INFO);
+    ok = false;
+    setAttachProfile(s.loop, s.network, s.data, p, [&](bool r) { ok = r; }, std::chrono::milliseconds(30));
+    CHECK(ok && s.fake.count(IPC_GPRS_LTE_ATTACH_APN_INFO) == sent);
+
+    // Another one, which the modem attaches with by itself: left alone
+    CHECK(s.loop.runUntil([&] { return s.network.radioOn(); }));
+    home();
+    power = s.fake.count(IPC_PWR_PHONE_STATE);
+    p.apn = "other";
+    setAttachProfile(s.loop, s.network, s.data, p, [&](bool) { s.network.refresh(); }, std::chrono::milliseconds(60));
+    s.loop.runUntil([] { return false; }, std::chrono::milliseconds(150));
+    CHECK(s.fake.count(IPC_PWR_PHONE_STATE) == power);
+}
+
 TEST(a_modem_that_just_started_is_not_probed)
 {
     Stack s;
