@@ -261,8 +261,8 @@ void Network::regist(const Message &message)
     if (r->domain != IPC_NET_SERVICE_DOMAIN_GSM)
         data_ = reg;
 
-    modem_.log("registration domain %u: %s on %s (raw %#x), cause %u, VoLTE %s", r->domain,
-               regStateName(reg.state), accessTechName(reg.tech), reg.rawTech, reg.rejectCause,
+    modem_.log("registration domain %u: %s (raw %u) on %s (raw %#x), cause %u, VoLTE %s", r->domain,
+               regStateName(reg.state), r->status, accessTechName(reg.tech), reg.rawTech, reg.rejectCause,
                reg.volte ? (*reg.volte ? "yes" : "no") : "?");
     notify();
 }
