@@ -8,6 +8,8 @@ cc_defaults {
     name: "shannond_defaults",
     vendor: true,
     cpp_std: "c++20",
+    // core/ims parses SDP and SIP numbers with std::stoi() and friends
+    cppflags: ["-fexceptions"],
     cflags: [
         "-Wall",
         "-Wextra",
