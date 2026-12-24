@@ -66,6 +66,8 @@ public:
     const LteSignal &lteSignal() const { return lte_; }
     const std::string &version() const { return version_; }  // modem software
     bool radioOn() const { return radioOn_; }
+    // How many registration reports there were: tells whether one came since
+    unsigned int registrations() const { return registrations_; }
     uint8_t modes() const { return modes_; }
 
     void onChanged(std::function<void()> callback) { changed_.push_back(std::move(callback)); }
@@ -94,6 +96,7 @@ private:
     Modem &modem_;
     bool ready_ = false;
     bool radioOn_ = false;
+    unsigned int registrations_ = 0;
     std::string imei_;
     std::string version_;
     Registration voice_;

@@ -226,6 +226,7 @@ void Network::regist(const Message &message)
     if (ipc_net_regist_response_ext_extract(message.data.data(), message.data.size(), &ext) < 0)
         return;
     const auto *r = &ext;
+    registrations_++;
 
     Registration reg;
     reg.state = stateFromRaw(r->status);

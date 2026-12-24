@@ -4,6 +4,9 @@ An open daemon for the Samsung Shannon modem of the Galaxy A3 2017 (SM-A320F,
 Exynos7870), on the mainline kernel driver's WWAN ports. It replaces Samsung's
 boot daemon and radio interface library; no Samsung userspace is used.
 
+It also runs on the Galaxy Tab A 10.1 2016 LTE (SM-T585), which has the same
+modem: libsamsung-ipc finds the device by its device tree compatible.
+
 Layers:
 
 - `core/`: no Android or front-end types. `Modem` (IPC and RFS channels,
