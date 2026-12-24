@@ -255,9 +255,10 @@ std::vector<data::SetupDataCallResult> RadioData::list(Core &core)
                 r->deactivateDataCallResponse(responseInfo(serial, RadioError::INVALID_CALL_ID));
             return;
         }
-        core->data.disconnect(static_cast<unsigned int>(cid), [this, serial, cid](bool success) {
-            if (success)
-                cids_.erase(static_cast<unsigned int>(cid));
+        // It stays ours until the modem says that it is down, a moment after
+        // this answer: Android waits for the changed list before it switches
+        // the radio off or sets up the next one
+        core->data.disconnect(static_cast<unsigned int>(cid), [this, serial](bool success) {
             if (auto r = response())
                 r->deactivateDataCallResponse(success ? ok(serial) : failed(serial));
         });
