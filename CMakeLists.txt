@@ -20,7 +20,7 @@ target_compile_options(samsung-ipc PRIVATE -w)
 target_link_libraries(samsung-ipc PUBLIC OpenSSL::Crypto)
 
 option(SHANNOND_SANITIZE "Build with ASan and UBSan" OFF)
-# libFuzzer targets for network input (clang; configure with
+# libFuzzer targets for input from the network and the modem (clang; configure with
 # -DSHANNOND_FUZZ=ON -DSHANNOND_SANITIZE=ON, run fuzz_sip -max_total_time=60)
 option(SHANNOND_FUZZ "Build the fuzz targets" OFF)
 if(SHANNOND_FUZZ)
@@ -131,4 +131,8 @@ if(SHANNOND_FUZZ)
   target_compile_options(fuzz_sip PRIVATE -fsanitize=fuzzer)
   target_link_options(fuzz_sip PRIVATE -fsanitize=fuzzer)
   target_link_libraries(fuzz_sip PRIVATE shannond_core)
+  add_executable(fuzz_modem fuzz/fuzz_modem.cc)
+  target_compile_options(fuzz_modem PRIVATE -fsanitize=fuzzer)
+  target_link_options(fuzz_modem PRIVATE -fsanitize=fuzzer)
+  target_link_libraries(fuzz_modem PRIVATE shannond_core)
 endif()
